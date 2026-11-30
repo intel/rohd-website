@@ -13,15 +13,16 @@ This repository hosts a website for the [Rapid Open Hardware Development (ROHD) 
 
 The main ROHD ecosystem includes:
 
-| Repository                                                    | Description                                                                      |
-|---------------------------------------------------------------|----------------------------------------------------------------------------------|
-| [rohd](https://github.com/intel/rohd)                         | The Rapid Open Hardware Development Framework (ROHD), the main repo              |
-| [rohd-hcl](https://github.com/intel/rohd)                     | The ROHD Hardware Component Library (ROHD-HCL), reusable configurable components |
-| [rohd-vf](https://github.com/intel/rohd-vf)                   | The ROHD Verification Framework (ROHD-VF), like UVM but for ROHD                 |
-| [rohd-cosim](https://github.com/intel/rohd-cosim)             | ROHD Co-simulation (ROHD Cosim) for interacting with other simulators            |
-| [rohd-bridge](https://github.com/intel/rohd-bridge)           | ROHD Bridge for generating connectivity and hierarchy for larger designs         |
-| [rohd-schematic-viewer](https://github.com/intel/rohd-schematic-viewer) | ROHD Schematic Viewer, an interactive viewer for hardware connectivity and hierarchy |
-| [rohd-wave-viewer](https://github.com/intel/rohd-wave-viewer) | ROHD Wave Viewer, a flexible waveform viewer                                     |
+| Repository                                                                             | Description                                                                                                                              |
+|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| [rohd](https://github.com/intel/rohd)                                                  | The Rapid Open Hardware Development Framework (ROHD), the main repo                                                                      |
+| [rohd-hcl](https://github.com/intel/rohd)                                              | The ROHD Hardware Component Library ([ROHD-HCL](https://intel.github.io/rohd-hcl/confapp/)), reusable configurable components            |
+| [rohd-vf](https://github.com/intel/rohd-vf)                                            | The ROHD Verification Framework (ROHD-VF), like UVM but for ROHD                                                                         |
+| [rohd-cosim](https://github.com/intel/rohd-cosim)                                      | ROHD Co-simulation (ROHD Cosim) for interacting with other simulators                                                                    |
+| [rohd-bridge](https://github.com/intel/rohd-bridge)                                    | ROHD Bridge for generating connectivity and hierarchy for larger designs                                                                 |
+| [rohd-schematic-viewer](https://github.com/intel/rohd-schematic-viewer)                | [ROHD Schematic Viewer](https://intel.github.io/rohd-schematic-viewer/), an interactive viewer for hardware connectivity and hierarchy   |
+| [rohd-wave-viewer](https://github.com/intel/rohd-wave-viewer)                          | [ROHD Wave Viewer](https://intel.github.io/rohd-wave-viewer/), a flexible waveform viewer                                                |
+| [rohd-live-debugger](https://github.com/intel/rohd/tree/main/rohd_devtools_extension)  | [ROHD Live Debugger](https://intel.github.io/rohd/rohd-live-debugger/), a DevTools-based debugger for ROHD simulations                   |
 
 Generally, this website repository does *not* directly contain documentation covering the entire ecosystem.  Rather, it hosts general website infrastructure and references documentation content from the other repositories.  This repo can host some additional documentation that isn't directly related to the APIs of individual projects (e.g. meeting minutes).
 
