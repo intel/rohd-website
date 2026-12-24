@@ -29,11 +29,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  launcher-linux:
-    name: Test Linux ROHD Create Launcher
+  launcher-unix:
+    name: Test ROHD Create Launcher (${{ matrix.os }})
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - name: Checkout
@@ -84,7 +87,7 @@ jobs:
 
   # Build job
   build:
-    needs: [launcher-linux, launcher-windows]
+    needs: [launcher-unix, launcher-windows]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

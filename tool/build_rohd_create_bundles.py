@@ -75,7 +75,7 @@ def main() -> None:
       nargs="?",
       type=Path,
       default=DEFAULT_OUTPUT,
-      help="Directory receiving the Linux and Windows ZIP bundles.",
+      help="Directory receiving the Linux, macOS, and Windows ZIP bundles.",
   )
   args = parser.parse_args()
 
@@ -88,6 +88,7 @@ def main() -> None:
     create_starter_archive(starter_archive)
     for platform, launcher in (
         ("linux", "rohd_create.sh"),
+        ("macos", "rohd_create.sh"),
         ("windows", "rohd_create.ps1"),
     ):
       bundle = create_bundle(output_dir, platform, launcher, starter_archive)

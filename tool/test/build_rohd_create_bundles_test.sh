@@ -41,6 +41,7 @@ required_templates = {
 
 for platform, launcher, absent_launcher in (
     ('linux', 'rohd_create/rohd_create.sh', 'rohd_create/rohd_create.ps1'),
+    ('macos', 'rohd_create/rohd_create.sh', 'rohd_create/rohd_create.ps1'),
     ('windows', 'rohd_create/rohd_create.ps1', 'rohd_create/rohd_create.sh'),
 ):
     archive_path = downloads / f'rohd_create_{platform}.zip'

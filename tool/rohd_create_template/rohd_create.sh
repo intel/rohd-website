@@ -164,16 +164,76 @@ validate_package_checkout() {
     fail "$label checkout must contain a package named $expected_name: $checkout"
 }
 
+resolve_directory() {
+  local path="$1"
+  [[ "$path" == /* ]] || path="./$path"
+  CDPATH= cd -P -- "$path" && pwd -P
+}
+
+# Resolve existing directories physically, even when the destination does not exist yet.
+resolve_destination() {
+  local path="$1" parent name
+  [[ "$path" == /* ]] || path="$(pwd -P)/$path"
+  while [[ "$path" != / && "$path" == */ ]]; do
+    path="${path%/}"
+  done
+  if [[ -d "$path" ]]; then
+    resolve_directory "$path"
+    return
+  fi
+
+  parent="$(resolve_destination "${path%/*}/")" || return 1
+  name="${path##*/}"
+  case "$name" in
+    .) printf '%s\n' "$parent" ;;
+    ..)
+      parent="${parent%/*}"
+      printf '%s\n' "${parent:-/}"
+      ;;
+    *)
+      path="${parent%/}/$name"
+      if [[ -d "$path" ]]; then
+        resolve_directory "$path"
+      elif [[ -e "$path" || -L "$path" ]]; then
+        fail "Destination path exists and is not a directory: $path"
+      else
+        printf '%s\n' "$path"
+      fi
+      ;;
+  esac
+}
+
+relative_path() {
+  local base="${1#/}" target="${2#/}" component prefix='' result
+  while [[ -n "$base" && -n "$target" && "${base%%/*}" == "${target%%/*}" ]]; do
+    component="${base%%/*}"
+    base="${base#"$component"}"
+    base="${base#/}"
+    target="${target#"$component"}"
+    target="${target#/}"
+  done
+  while [[ -n "$base" ]]; do
+    component="${base%%/*}"
+    base="${base#"$component"}"
+    base="${base#/}"
+    prefix+='../'
+  done
+  result="${prefix}${target}"
+  result="${result%/}"
+  printf '%s\n' "${result:-.}"
+}
+
 resolve_local_checkout() {
   local label="$1"
   local expected_name="$2"
   local candidate="$3"
 
-  candidate="$(realpath -e -- "$(expand_home_path "$candidate")")" ||
+  local resolved
+  resolved="$(resolve_directory "$(expand_home_path "$candidate")")" ||
     fail "$label checkout not found: $candidate"
-  validate_package_checkout "$label" "$expected_name" "$candidate"
-  printf 'Using local %s checkout: %s\n' "$label" "$candidate" >&2
-  printf '%s\n' "$candidate"
+  validate_package_checkout "$label" "$expected_name" "$resolved"
+  printf 'Using local %s checkout: %s\n' "$label" "$resolved" >&2
+  printf '%s\n' "$resolved"
 }
 
 package_version() {
@@ -264,10 +324,11 @@ done
 }
 extract_starter
 
-destination="$(realpath -m -- "$(expand_home_path "$destination")")"
-if [[ -e "$destination" ]]; then
-  [[ -d "$destination" ]] || fail 'Destination exists and is not a directory.'
-  [[ -z "$(find "$destination" -mindepth 1 -maxdepth 1 -print -quit)" ]] ||
+destination="$(resolve_destination "$(expand_home_path "$destination")")"
+if [[ -d "$destination" ]]; then
+  existing_entry="$(find "$destination" -mindepth 1 -maxdepth 1 -print -quit)" ||
+    fail "Could not inspect destination: $destination"
+  [[ -z "$existing_entry" ]] ||
     fail "Destination is not empty: $destination"
 fi
 
@@ -299,7 +360,7 @@ fi
 
 if [[ -z "$package_name" ]]; then
   package_name="${destination##*/}"
-  package_name="${package_name,,}"
+  package_name="$(printf '%s' "$package_name" | LC_ALL=C tr '[:upper:]' '[:lower:]')"
   package_name="${package_name//-/_}"
   package_name="$(printf '%s' "$package_name" |
     sed -E 's/[^a-z0-9_]+/_/g; s/_+/_/g; s/^_+|_+$//g')"
@@ -315,14 +376,14 @@ module_file="$(printf '%s' "$module_name" |
   sed -E 's/([a-z0-9])([A-Z])/\1_\2/g' |
   tr '[:upper:]' '[:lower:]')"
 if [[ -n "$rohd_path" ]]; then
-  rohd_relative="$(realpath --relative-to="$destination" "$rohd_path")"
-  hierarchy_relative="$(realpath --relative-to="$destination" "$rohd_hierarchy_path")"
+  rohd_relative="$(relative_path "$destination" "$rohd_path")"
+  hierarchy_relative="$(relative_path "$destination" "$(resolve_directory "$rohd_hierarchy_path")")"
 fi
 if [[ -n "$hcl_path" ]]; then
-  hcl_relative="$(realpath --relative-to="$destination" "$hcl_path")"
+  hcl_relative="$(relative_path "$destination" "$hcl_path")"
 fi
 if [[ -n "$vf_path" ]]; then
-  vf_relative="$(realpath --relative-to="$destination" "$vf_path")"
+  vf_relative="$(relative_path "$destination" "$vf_path")"
 fi
 
 mkdir -p "$destination/lib/src" "$destination/test"
