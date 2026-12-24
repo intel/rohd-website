@@ -2,5 +2,6 @@ source "https://rubygems.org"
 
 ruby file: ".ruby-version"
 
+gem "addressable", ">= 2.10.0"
 gem "jekyll", "~> 4.3.4"
 gem "minimal-mistakes-jekyll"
