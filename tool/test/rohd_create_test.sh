@@ -22,18 +22,23 @@ readonly ROHD="$FIXTURE/rohd"
 readonly HCL="$FIXTURE/rohd-hcl"
 readonly VF="$FIXTURE/rohd-vf"
 readonly DESTINATION="$FIXTURE/development area"
-readonly OVERRIDE_DESTINATION="$FIXTURE/override area"
+readonly OVERRIDE_DESTINATION="$FIXTURE/projects/Override-Area"
 readonly FORMATTED_DESTINATION="$FIXTURE/formatted area"
 readonly DART_CALL_LOG="$FIXTURE/dart_calls"
 
 mkdir -p \
   "$DOWNLOAD_DIRECTORY" \
   "$BIN_DIRECTORY" \
+  "$FIXTURE/projects" \
   "$ROHD/packages/rohd_hierarchy" \
   "$HCL" \
   "$VF"
 python3 "$BUNDLE_BUILDER" "$BUNDLE_DIRECTORY"
-python3 - "$BUNDLE_DIRECTORY/rohd_create_linux.zip" "$DOWNLOAD_DIRECTORY" <<'PY'
+platform=linux
+if [[ "$(uname -s)" == Darwin ]]; then
+  platform=macos
+fi
+python3 - "$BUNDLE_DIRECTORY/rohd_create_$platform.zip" "$DOWNLOAD_DIRECTORY" <<'PY'
 from pathlib import Path
 import sys
 import zipfile
@@ -89,6 +94,7 @@ if PATH="$BIN_DIRECTORY:/usr/bin:/bin" /bin/bash "$GENERATOR" \
 fi
 grep -F 'Dart SDK was not found on PATH.' "$FIXTURE/no-dart.err" > /dev/null
 grep -F 'choco install dart-sdk' "$FIXTURE/no-dart.err" > /dev/null
+grep -F 'brew install dart' "$FIXTURE/no-dart.err" > /dev/null
 
 cat > "$BIN_DIRECTORY/dart" <<'SH'
 #!/usr/bin/env bash
@@ -229,26 +235,36 @@ if grep -Eq 'Copyright|SPDX-License-Identifier|Author:' \
   exit 1
 fi
 
-PATH="$BIN_DIRECTORY:/usr/bin:/bin" /bin/bash "$GENERATOR" "$OVERRIDE_DESTINATION" \
-  --package-name override_ports \
+ln -s "$FIXTURE/projects" "$FIXTURE/linked projects"
+PATH="$BIN_DIRECTORY:/usr/bin:/bin" /bin/bash "$GENERATOR" \
+  "$FIXTURE/linked projects/missing/../Override-Area" \
   --module-name OverridePorts \
   --rohd-path "$ROHD" \
   --hcl-path "$HCL" \
   --vf-path "$VF" \
   --skip-pub-get > "$FIXTURE/override.out"
 
+grep -Fx 'name: override_area' "$OVERRIDE_DESTINATION/pubspec.yaml" > /dev/null
 grep -F 'rohd: ^0.6.11' "$OVERRIDE_DESTINATION/pubspec.yaml" > /dev/null
 grep -F 'rohd_hcl: ^0.3.0' "$OVERRIDE_DESTINATION/pubspec.yaml" > /dev/null
 grep -F 'rohd_vf: ^0.6.0' "$OVERRIDE_DESTINATION/pubspec.yaml" > /dev/null
 grep -F 'dependency_overrides:' "$OVERRIDE_DESTINATION/pubspec.yaml" > /dev/null
-grep -F "path: '$(realpath --relative-to="$OVERRIDE_DESTINATION" "$ROHD")'" \
+grep -Fx "    path: '../../rohd'" \
   "$OVERRIDE_DESTINATION/pubspec.yaml" > /dev/null
-grep -F "path: '$(realpath --relative-to="$OVERRIDE_DESTINATION" "$HCL")'" \
+grep -Fx "    path: '../../rohd-hcl'" \
   "$OVERRIDE_DESTINATION/pubspec.yaml" > /dev/null
-grep -F "path: '$(realpath --relative-to="$OVERRIDE_DESTINATION" "$VF")'" \
+grep -Fx "    path: '../../rohd-vf'" \
   "$OVERRIDE_DESTINATION/pubspec.yaml" > /dev/null
-grep -F \
-  "path: '$(realpath --relative-to="$OVERRIDE_DESTINATION" "$ROHD/packages/rohd_hierarchy")'" \
+grep -Fx "    path: '../../rohd/packages/rohd_hierarchy'" \
   "$OVERRIDE_DESTINATION/pubspec.yaml" > /dev/null
+test ! -e "$FIXTURE/projects/missing"
+
+if PATH="$BIN_DIRECTORY:/usr/bin:/bin" /bin/bash "$GENERATOR" \
+  "$FIXTURE/linked projects/Override-Area" --skip-pub-get \
+  > "$FIXTURE/nonempty.out" 2> "$FIXTURE/nonempty.err"; then
+  echo 'Expected the launcher to reject a nonempty destination.' >&2
+  exit 1
+fi
+grep -F 'Destination is not empty:' "$FIXTURE/nonempty.err" > /dev/null
 
 echo 'Standalone Bash ROHD development-area bootstrapper checks passed.'

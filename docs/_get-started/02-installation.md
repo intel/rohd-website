@@ -19,8 +19,20 @@ packages from pub.dev.
 
 <p>
   <a href="{{ site.baseurl }}/assets/downloads/rohd_create_linux.zip" class="btn btn--primary btn--large" download="rohd_create_linux.zip"><i class="fab fa-linux"></i> Download Linux / WSL bundle</a>
+  <a href="{{ site.baseurl }}/assets/downloads/rohd_create_macos.zip" class="btn btn--primary btn--large" download="rohd_create_macos.zip"><i class="fab fa-apple"></i> Download macOS bundle</a>
   <a href="{{ site.baseurl }}/assets/downloads/rohd_create_windows.zip" class="btn btn--info btn--large" download="rohd_create_windows.zip"><i class="fab fa-windows"></i> Download Windows bundle</a>
 </p>
+
+On macOS, open Terminal in your download directory, extract the bundle, then
+create and test a package:
+
+```sh
+unzip rohd_create_macos.zip
+cd rohd_create
+/bin/bash rohd_create.sh ~/work/my-first-module --module-name MyFirstModule
+cd ~/work/my-first-module
+dart test
+```
 
 On Linux or WSL, extract the bundle, then create and test a package:
 
@@ -44,11 +56,12 @@ Set-Location C:\work\my-first-module
 dart test
 ```
 
-The Linux/WSL launcher checks for a compatible Dart SDK (>=3.6.0 and <4.0.0)
-and explains how to install or update it if needed. On Windows, the launcher
-first checks whether Chocolatey is available when Dart is missing: it directs
+The macOS and Linux/WSL launchers check for a compatible Dart SDK
+(>=3.6.0 and <4.0.0) and explain how to install or update it if needed.
+On Windows, the launcher first checks whether Chocolatey is available when
+Dart is missing: it directs
 you to Chocolatey setup if needed, then directs Chocolatey users to
-`choco install dart-sdk`. Neither launcher downloads or requires an ROHD
+`choco install dart-sdk`. None of the launchers downloads or requires an ROHD
 checkout. To develop against unpublished ROHD, ROHD-HCL, or ROHD-VF source,
 use their documented local-path override options instead.
 

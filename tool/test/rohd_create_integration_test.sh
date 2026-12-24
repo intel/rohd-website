@@ -12,8 +12,12 @@ readonly LAUNCHER_DIRECTORY="$FIXTURE/launcher"
 readonly DESTINATION="$FIXTURE/test"
 
 python3 "$WEBSITE_ROOT/tool/build_rohd_create_bundles.py" "$BUNDLE_DIRECTORY"
-unzip -q "$BUNDLE_DIRECTORY/rohd_create_linux.zip" -d "$LAUNCHER_DIRECTORY"
-bash "$LAUNCHER_DIRECTORY/rohd_create/rohd_create.sh" "$DESTINATION" \
+platform=linux
+if [[ "$(uname -s)" == Darwin ]]; then
+  platform=macos
+fi
+unzip -q "$BUNDLE_DIRECTORY/rohd_create_$platform.zip" -d "$LAUNCHER_DIRECTORY"
+/bin/bash "$LAUNCHER_DIRECTORY/rohd_create/rohd_create.sh" "$DESTINATION" \
   --package-name my_first_module \
   --module-name MyFirstModule
 
